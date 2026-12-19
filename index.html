@@ -3,26 +3,28 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Reloj del mago — hora planetaria en vivo</title>
-<meta name="description" content="El Reloj del mago corriendo en tu navegador: hora planetaria y regente del día en vivo, fase lunar, clima y Bitcoin, calculados para la ubicación de tu dispositivo.">
+<meta name="theme-color" content="#39420F">
+<title>Reloj de Camelot — hora planetaria en vivo</title>
+<meta name="description" content="El Reloj de Camelot: hora planetaria y regente del día en vivo, fase lunar y clima, calculados en tu navegador para la ubicación de tu dispositivo.">
 <style>
   :root{
-    --fondo:#150e24;
-    --fondo-2:#1d1433;
-    --tinta:#efe9f7;
-    --tinta-suave:#c9bede;
-    --dorado:#e3c26e;
-    --dorado-oscuro:#9a7f3f;
-    --linea:#3a2c5c;
-    --terminal:#0d0918;
+    --pergamino:#F8F1DE; --crema:#F3DAAD; --hueso:#E9E3D3;
+    --verde:#5B6826; --verde-osc:#39420F; --marron:#6E3A11;
+    --dorado:#995F35; --dorado-cl:#D29E56; --purpura:#390C59;
+    --rojo:#954D27;
+    --tinta:#2B2118; --tinta-suave:#5A4B38; --linea:#D8C49A;
+    --papel:#FFFDF6; --crema-cl:#FFF7E0;
+    --serif:"Palatino Linotype","Book Antiqua",Palatino,Georgia,"Times New Roman",serif;
+    --versal:"Cinzel","Palatino Linotype","Book Antiqua",Palatino,Georgia,serif;
+    --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
   }
   *{box-sizing:border-box}
   html{margin:0;padding:0}
   body{
     margin:0;
-    background:var(--fondo);
+    background:var(--pergamino);
     color:var(--tinta);
-    font-family:"Avenir Next","Segoe UI",system-ui,-apple-system,sans-serif;
+    font-family:var(--serif);
     font-size:1.0625rem;
     line-height:1.65;
   }
@@ -31,31 +33,69 @@
     margin:0 auto;
     padding:0 28px 72px;
   }
-  /* ---------- Encabezado ---------- */
+  /* ---------- Encabezado: la casa ---------- */
   header{
-    padding:64px 0 40px;
-    border-bottom:1px solid var(--linea);
+    margin:0 -28px;
+    padding:48px 40px 42px;
+    background:var(--verde-osc);
+    color:var(--hueso);
+    border-bottom:4px double var(--dorado-cl);
+    display:flex;
+    gap:38px;
+    align-items:center;
   }
-  .orden{
-    color:var(--dorado);
-    font-size:1.3rem;
-    letter-spacing:.55em;
-    margin:0 0 26px;
+  /* El escudo: disco radiante crema y verde olivo, Excalibur a la
+     izquierda y el báculo con orbe púrpura a la derecha, como en el
+     emblema de la casa; en el anillo, los siete regentes en orden caldeo. */
+  .escudo{
+    position:relative;
+    flex:none;
+    width:196px;height:196px;
+    border:2px solid var(--dorado-cl);
+    border-radius:50%;
+  }
+  .disco{
+    position:absolute;
+    inset:15px;
+    border-radius:50%;
+    border:2px solid var(--dorado);
+    overflow:hidden;
+    background:repeating-conic-gradient(from -7.5deg, var(--crema) 0deg 15deg, var(--verde) 15deg 30deg);
+  }
+  .disco svg{position:absolute;inset:0;width:100%;height:100%}
+  .anillo-glifo{
+    position:absolute;
+    left:50%;top:50%;
+    font-size:.86rem;
+    line-height:1;
+    color:var(--dorado-cl);
+    transform:translate(-50%,-50%) rotate(var(--a)) translateY(-89px) rotate(calc(-1 * var(--a)));
+  }
+  .titular{min-width:0}
+  .casa{
+    font-family:var(--versal);
+    text-transform:uppercase;
+    letter-spacing:.34em;
+    font-size:.92rem;
+    color:var(--dorado-cl);
+    margin:0 0 12px;
   }
   h1{
-    font-family:"Cormorant Garamond",Didot,"Playfair Display",Georgia,serif;
+    font-family:var(--versal);
     font-weight:600;
-    font-size:3.4rem;
-    line-height:1.05;
-    margin:0 0 18px;
-    color:var(--tinta);
+    text-transform:uppercase;
+    letter-spacing:.14em;
+    font-size:2.5rem;
+    line-height:1.12;
+    margin:0 0 16px;
+    color:var(--crema-cl);
   }
   .bajada{
     max-width:36em;
-    font-size:1.22rem;
+    font-size:1.14rem;
     line-height:1.55;
-    color:var(--tinta-suave);
-    margin:0 0 30px;
+    color:var(--hueso);
+    margin:0 0 26px;
   }
   .ubicacion-linea{
     display:flex;
@@ -64,42 +104,41 @@
     align-items:center;
     margin:0;
   }
-  .ubicacion-dato{color:var(--tinta-suave);margin:0}
-  .ubicacion-dato strong{color:var(--tinta);font-weight:600}
+  .ubicacion-dato{color:var(--hueso);margin:0}
+  .ubicacion-dato strong{color:var(--crema-cl);font-weight:600}
   .boton{
     display:inline-block;
-    background:var(--dorado);
-    color:#1d1433;
-    font-weight:600;
-    font-size:1rem;
-    font-family:inherit;
-    text-decoration:none;
-    padding:11px 22px;
-    border:0;
+    background:transparent;
+    color:var(--crema-cl);
+    border:1px solid var(--dorado-cl);
+    font-family:var(--serif);
+    letter-spacing:.1em;
+    font-size:.95rem;
+    padding:8px 16px;
     border-radius:3px;
     cursor:pointer;
   }
-  .boton:hover,.boton:focus{background:#f0d18a}
-  .enlace-repo{
-    color:var(--dorado);
-    text-underline-offset:4px;
-  }
-  .enlace-repo:hover,.enlace-repo:focus{color:#f0d18a}
+  .boton:hover,.boton:focus{background:var(--verde)}
+  .boton:focus-visible{outline:2px solid var(--dorado-cl);outline-offset:2px}
   /* ---------- Secciones ---------- */
   section{padding:52px 0 0}
   h2{
-    font-family:"Cormorant Garamond",Didot,"Playfair Display",Georgia,serif;
+    font-family:var(--versal);
     font-weight:600;
-    font-size:1.9rem;
-    margin:0 0 8px;
-    color:var(--tinta);
+    text-transform:uppercase;
+    letter-spacing:.18em;
+    font-size:1.45rem;
+    margin:0 0 10px;
+    padding-bottom:8px;
+    color:var(--verde-osc);
+    border-bottom:2px solid var(--linea);
   }
   .nota-seccion{color:var(--tinta-suave);margin:0 0 28px;max-width:42em}
   /* ---------- La hora viva ---------- */
   .ahora{
+    background:var(--papel);
     border:1px solid var(--linea);
-    border-left:3px solid var(--dorado);
-    background:var(--fondo-2);
+    border-left:3px solid var(--verde);
     padding:28px 30px;
   }
   .ahora-fecha{
@@ -121,16 +160,18 @@
     align-self:center;
   }
   .ahora-nombre{
-    font-family:"Cormorant Garamond",Didot,"Playfair Display",Georgia,serif;
-    font-size:2.9rem;
+    font-family:var(--versal);
+    font-size:2.6rem;
     font-weight:600;
+    letter-spacing:.06em;
     line-height:1.1;
     margin:0;
+    color:var(--verde-osc);
   }
   .ahora-detalle{color:var(--tinta-suave);margin:0}
   .ahora-detalle strong{color:var(--tinta);font-weight:600}
   .cuenta{
-    font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+    font-family:var(--mono);
     color:var(--dorado);
   }
   .regente-linea{
@@ -140,7 +181,7 @@
     color:var(--tinta-suave);
   }
   .regente-linea strong{color:var(--tinta);font-weight:600}
-  /* ---------- Filas con regla (cielo, bitcoin) ---------- */
+  /* ---------- Filas con regla (el cielo) ---------- */
   .filas{border-top:1px solid var(--linea)}
   .fila{
     display:grid;
@@ -163,12 +204,6 @@
   }
   .fila p{margin:0;color:var(--tinta-suave)}
   .fila p strong{color:var(--tinta);font-weight:600}
-  .fila code, .uso code{
-    font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
-    font-size:.92em;
-    color:var(--dorado);
-    background:none;
-  }
   /* ---------- Las 24 horas ---------- */
   .horas-columnas{
     display:grid;
@@ -176,10 +211,13 @@
     gap:0 44px;
   }
   .horas-grupo h3{
-    font-size:1.05rem;
+    font-family:var(--versal);
+    font-size:1rem;
     font-weight:600;
+    letter-spacing:.14em;
+    text-transform:uppercase;
     margin:0 0 6px;
-    color:var(--tinta);
+    color:var(--marron);
   }
   .horas-grupo .nota-grupo{color:var(--tinta-suave);margin:0 0 14px;font-size:.95rem}
   .hora-fila{
@@ -195,47 +233,23 @@
   .hora-fila>span:nth-child(3){overflow-wrap:anywhere}
   .hora-fila .g{color:var(--dorado);text-align:center}
   .hora-fila .rango{
-    font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+    font-family:var(--mono);
     font-size:.92rem;
     color:var(--tinta-suave);
     white-space:nowrap;
   }
   .hora-fila.es-ahora{
-    background:var(--fondo-2);
-    border-left:3px solid var(--dorado);
+    background:var(--crema);
+    border-left:3px solid var(--verde);
     padding-left:7px;
   }
   .hora-fila.es-ahora .rango{color:var(--tinta)}
   .marca-ahora{
-    color:var(--dorado);
+    color:var(--verde-osc);
     font-size:.85rem;
-    font-weight:600;
+    font-weight:700;
     white-space:nowrap;
   }
-  /* ---------- Terminal (versión Rust) ---------- */
-  .terminal{
-    max-width:100%;
-    background:var(--terminal);
-    border:1px solid var(--linea);
-    border-radius:4px;
-    padding:22px 24px;
-    overflow-x:auto;
-  }
-  .terminal pre{
-    margin:0;
-    font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
-    font-size:.86rem;
-    line-height:1.6;
-    color:#e8e2f4;
-    white-space:pre;
-  }
-  .terminal .t-dorado{color:var(--dorado)}
-  figcaption{
-    color:var(--tinta-suave);
-    font-size:.92rem;
-    margin-top:12px;
-  }
-  figure{margin:0}
   /* ---------- Fuentes ---------- */
   table{
     width:100%;
@@ -254,7 +268,7 @@
   footer{
     margin-top:64px;
     padding-top:26px;
-    border-top:1px solid var(--linea);
+    border-top:4px double var(--dorado);
     color:var(--tinta-suave);
     font-size:.95rem;
     display:flex;
@@ -262,23 +276,31 @@
     gap:8px 28px;
     justify-content:space-between;
   }
-  footer a{color:var(--dorado);text-underline-offset:4px}
-  footer a:hover,footer a:focus{color:#f0d18a}
+  footer a{color:var(--marron);text-underline-offset:4px}
+  footer a:hover,footer a:focus{color:var(--dorado)}
+  footer a:focus-visible{outline:2px solid var(--dorado);outline-offset:2px}
   /* ---------- Anchos chicos ---------- */
   @media (max-width:860px){
     .horas-columnas{grid-template-columns:1fr}
     .horas-grupo + .horas-grupo{margin-top:34px}
   }
+  @media (max-width:700px){
+    header{flex-direction:column;text-align:center;padding:40px 24px 36px}
+    .titular{display:flex;flex-direction:column;align-items:center}
+    .ubicacion-linea{justify-content:center}
+  }
   @media (max-width:640px){
-    header{padding:44px 0 32px}
-    h1{font-size:2.5rem}
-    .orden{font-size:1.05rem;letter-spacing:.4em}
+    h1{font-size:1.9rem}
+    .casa{font-size:.82rem}
     .ahora{padding:22px 20px}
-    .ahora-nombre{font-size:2.2rem}
+    .ahora-nombre{font-size:2rem}
     .ahora-glifo{font-size:2.4rem}
     .fila{grid-template-columns:40px 1fr}
     .fila p{grid-column:2}
     .marco{padding:0 18px 56px}
+    header{margin:0 -18px}
+    .escudo{width:164px;height:164px}
+    .anillo-glifo{transform:translate(-50%,-50%) rotate(var(--a)) translateY(-74px) rotate(calc(-1 * var(--a)))}
   }
 </style>
 </head>
@@ -286,14 +308,36 @@
 <div class="marco">
 
   <header>
-    <p class="orden" aria-hidden="true">♄ ♃ ♂ ☉ ♀ ☿ ☽</p>
-    <h1>Reloj del mago</h1>
-    <p class="bajada">La hora planetaria, corriendo aquí mismo: qué planeta rige
-      esta hora y quién rige el día, cómo está la luna, qué clima hace y a cuánto
-      está Bitcoin. Todo calculado en tu navegador, para el lugar donde estés.</p>
-    <div class="ubicacion-linea">
-      <p class="ubicacion-dato" id="ubicacion-dato" role="status">Detectando la ubicación de tu dispositivo…</p>
-      <button class="boton" id="btn-ubicacion" type="button">Actualizar ubicación</button>
+    <div class="escudo" aria-hidden="true">
+      <span class="anillo-glifo" style="--a:0deg">♄</span>
+      <span class="anillo-glifo" style="--a:51.43deg">♃</span>
+      <span class="anillo-glifo" style="--a:102.86deg">♂</span>
+      <span class="anillo-glifo" style="--a:154.29deg">☉</span>
+      <span class="anillo-glifo" style="--a:205.71deg">♀</span>
+      <span class="anillo-glifo" style="--a:257.14deg">☿</span>
+      <span class="anillo-glifo" style="--a:308.57deg">☽</span>
+      <div class="disco">
+        <svg viewBox="0 0 200 200" focusable="false">
+          <polygon points="84,30 89,42 86.5,124 84,133 81.5,124 79,42" fill="#E9E3D3" stroke="#6E3A11" stroke-width="1.5"/>
+          <rect x="68" y="133" width="32" height="6" rx="2" fill="#995F35" stroke="#6E3A11"/>
+          <rect x="81" y="139" width="6" height="17" fill="#6E3A11"/>
+          <circle cx="84" cy="161" r="5" fill="#D29E56" stroke="#6E3A11"/>
+          <line x1="122" y1="58" x2="122" y2="170" stroke="#6E3A11" stroke-width="3.5"/>
+          <circle cx="122" cy="45" r="10" fill="#390C59" stroke="#D29E56" stroke-width="2"/>
+          <circle cx="118.5" cy="41.5" r="3" fill="#E9E3D3" opacity=".55"/>
+        </svg>
+      </div>
+    </div>
+    <div class="titular">
+      <p class="casa">Camelot 32</p>
+      <h1>Reloj de Camelot</h1>
+      <p class="bajada">La hora planetaria, corriendo aquí mismo: qué planeta rige
+        esta hora y quién rige el día, cómo está la luna y qué clima hace.
+        Todo calculado en tu navegador, para el lugar donde estés.</p>
+      <div class="ubicacion-linea">
+        <p class="ubicacion-dato" id="ubicacion-dato" role="status">Detectando la ubicación de tu dispositivo…</p>
+        <button class="boton" id="btn-ubicacion" type="button">Actualizar ubicación</button>
+      </div>
     </div>
   </header>
 
@@ -338,24 +382,6 @@
     </div>
   </section>
 
-  <section aria-labelledby="bitcoin-titulo">
-    <h2 id="bitcoin-titulo">Bitcoin</h2>
-    <p class="nota-seccion">Precio en vivo contra las marcas de la casa:
-      $40,000, $60,000 y $80,000. El piso de venta está en $60,000.</p>
-    <div class="filas">
-      <div class="fila">
-        <span class="glifo" aria-hidden="true">₿</span>
-        <h3>Precio</h3>
-        <p id="dato-btc">—</p>
-      </div>
-      <div class="fila">
-        <span class="glifo" aria-hidden="true">◈</span>
-        <h3>Marcas</h3>
-        <p id="dato-marcas">—</p>
-      </div>
-    </div>
-  </section>
-
   <section aria-labelledby="horas-titulo">
     <h2 id="horas-titulo">Las 24 horas</h2>
     <p class="nota-seccion">La tabla completa del día planetario vigente. La
@@ -374,40 +400,6 @@
     </div>
   </section>
 
-  <section aria-labelledby="terminal-titulo">
-    <h2 id="terminal-titulo">La versión de terminal, en Rust</h2>
-    <p class="nota-seccion">Este reloj nació como un programa de terminal en
-      Rust — un solo binario, sin dependencias — y esta página corre la misma
-      lógica en JavaScript. Así se ve allá:</p>
-    <figure>
-      <div class="terminal" role="img" aria-label="Salida del programa de terminal: sábado regido por Saturno, hora de la Luna de 12:33 a 13:28, luna gibosa creciente al 80 por ciento, Bitcoin a 46,862 dólares">
-        <pre>        <span class="t-dorado">☉  RELOJ DEL MAGO  ☽</span>
-  Ubicación: ubicación indicada por --lat/--lon (19.4535, -99.1411)
-  Zona: America/Mexico_City · manual (--lat/--lon)
-  Sábado 19 de diciembre de 2026 · 13:13
-
-  — EL CIELO —
-  Salida del sol: 07:04 · Puesta del sol: 18:02
-  Luna: Gibosa creciente · iluminación 80% · edad 10.4 días
-  Clima: sin dato
-
-  — HORA PLANETARIA —
-  Regente del día: <span class="t-dorado">♄ Saturno</span>
-  Hora actual: <span class="t-dorado">☽ Luna</span> — hora diurna n.º 7 de 12
-    12:33–13:28 · termina en 14 min
-  Siguiente: ♄ Saturno · empieza 13:28
-
-  — BITCOIN —
-  BTC: $46,862 USD (+2.40% en 24 h)
-  Piso de venta $60,000: faltan $13,138 para cruzarlo</pre>
-      </div>
-      <figcaption>Salida real de la corrida de verificación del programa en Rust:
-        sábado 19 de diciembre de 2026, 13:13, con la ubicación de Tlatelolco.
-        El código y las instrucciones están en el
-        <a class="enlace-repo" href="https://github.com/mago-del-caos/Estrella#readme">README del repositorio</a>.</figcaption>
-    </figure>
-  </section>
-
   <section aria-labelledby="fuentes">
     <h2 id="fuentes">Fuentes de datos</h2>
     <p class="nota-seccion">APIs públicas y gratuitas, sin llaves. La luna, el
@@ -415,12 +407,11 @@
     <table>
       <tr><th scope="row">Ubicación</th><td>Geolocalización del dispositivo; si se niega, por IP (ip-api.com / ipapi.co)</td></tr>
       <tr><th scope="row">Clima</th><td>api.open-meteo.com</td></tr>
-      <tr><th scope="row">Bitcoin</th><td>api.coingecko.com</td></tr>
     </table>
   </section>
 
   <footer>
-    <span>Reloj del mago — en vivo en el navegador y en Rust para la terminal.</span>
+    <span>Reloj de Camelot · Camelot 32 — las horas del cielo, en vivo en tu navegador.</span>
     <a href="https://github.com/mago-del-caos/Estrella">github.com/mago-del-caos/Estrella</a>
   </footer>
 
@@ -429,7 +420,7 @@
 <script>
 'use strict';
 /* ============================================================
-   Reloj del mago — núcleo de cálculo (espejo del main.rs en Rust)
+   Reloj de Camelot — núcleo de cálculo
    Sol NOAA · luna sinódica · horas planetarias en orden caldeo.
    Sin dependencias; corre igual en el navegador y en la prueba.
    ============================================================ */
@@ -438,8 +429,6 @@ const CALDEO = ['Saturno', 'Júpiter', 'Marte', 'Sol', 'Venus', 'Mercurio', 'Lun
 const SIMBOLO = { 'Saturno': '♄', 'Júpiter': '♃', 'Marte': '♂', 'Sol': '☉', 'Venus': '♀', 'Mercurio': '☿', 'Luna': '☽' };
 /* Regente por día de la semana JS (0 = domingo … 6 = sábado) */
 const REGENTE_POR_DIA = ['Sol', 'Luna', 'Marte', 'Mercurio', 'Júpiter', 'Venus', 'Saturno'];
-const MARCAS_BTC = [40000, 60000, 80000];
-const PISO_VENTA = 60000;
 
 /* ---------- Sol: algoritmo NOAA (minutos UTC del día) ---------- */
 function diaDelAnio(y, m, d) {
@@ -473,7 +462,7 @@ function solNoaa(y, m, d, lat, lon) {
 }
 
 /* Instantes absolutos de salida/puesta para la fecha civil (y, m, d),
-   igual que el Rust: medianoche UTC de la fecha + minutos NOAA. */
+   medianoche UTC de la fecha + minutos NOAA. */
 function solDelDia(y, m, d, lat, lon) {
   const s = solNoaa(y, m, d, lat, lon);
   const base = Date.UTC(y, m - 1, d);
@@ -608,15 +597,6 @@ function calcularEstado(lat, lon, tz, ahora) {
     }).format(d);
     return s.charAt(0).toUpperCase() + s.slice(1);
   }
-  function fmtDinero(x) {
-    var entero = Math.round(Math.abs(x));
-    var s = String(entero), out = '';
-    for (var i = 0; i < s.length; i++) {
-      if (i > 0 && (s.length - i) % 3 === 0) out += ',';
-      out += s.charAt(i);
-    }
-    return (x < 0 ? '-$' : '$') + out;
-  }
   function fmtCuenta(ms) {
     var seg = Math.max(0, Math.floor(ms / 1000));
     var h = Math.floor(seg / 3600), m = Math.floor((seg % 3600) / 60), s = seg % 60;
@@ -624,7 +604,7 @@ function calcularEstado(lat, lon, tz, ahora) {
     return (h > 0 ? h + ':' + dos(m) : m) + ':' + dos(s);
   }
 
-  /* ---------- Clima (mismos códigos que el Rust) ---------- */
+  /* ---------- Clima ---------- */
   function codigoClima(code) {
     switch (code) {
       case 0: return 'Despejado';
@@ -677,7 +657,6 @@ function calcularEstado(lat, lon, tz, ahora) {
     el('ubicacion-dato').querySelector('span').textContent = '· ' + u.origen;
     pintarTodo();
     pedirClima();
-    pedirBitcoin();
   }
 
   function ubicacionPorIp() {
@@ -838,38 +817,10 @@ function calcularEstado(lat, lon, tz, ahora) {
     });
   }
 
-  /* ---------- Bitcoin (CoinGecko) ---------- */
-  function pedirBitcoin() {
-    var url = 'https://api.coingecko.com/api/v3/simple/price?ids=bitcoin&vs_currencies=usd&include_24hr_change=true';
-    fetchJson(url, 10000).then(function (v) {
-      var b = v.bitcoin;
-      if (!b || typeof b.usd !== 'number') throw new Error('sin btc');
-      var precio = b.usd, cambio = b.usd_24h_change || 0;
-      el('dato-btc').innerHTML = '<strong></strong> USD <span></span>';
-      el('dato-btc').querySelector('strong').textContent = fmtDinero(precio);
-      el('dato-btc').querySelector('span').textContent =
-        '(' + (cambio >= 0 ? '+' : '') + cambio.toFixed(2) + '% en 24 h)';
-      var partes = MARCAS_BTC.map(function (m) {
-        var dist = Math.abs(precio - m);
-        return fmtDinero(m) + ': ' + (precio >= m
-          ? 'superada, ' + fmtDinero(dist) + ' por encima'
-          : 'por alcanzar, faltan ' + fmtDinero(dist));
-      });
-      el('dato-marcas').textContent = partes.join(' · ') + '. Piso de venta ' +
-        fmtDinero(PISO_VENTA) + ': ' + (precio >= PISO_VENTA
-          ? 'YA CRUZADO — zona de venta según la regla de la casa.'
-          : 'faltan ' + fmtDinero(PISO_VENTA - precio) + ' para cruzarlo.');
-    }).catch(function () {
-      el('dato-btc').textContent = 'sin dato';
-      el('dato-marcas').textContent = 'sin dato';
-    });
-  }
-
   /* ---------- Arranque ---------- */
   el('btn-ubicacion').addEventListener('click', detectarUbicacion);
   detectarUbicacion();
   setInterval(pedirClima, 15 * 60 * 1000);
-  setInterval(pedirBitcoin, 5 * 60 * 1000);
 })();
 </script>
 </body>
