@@ -1,0 +1,17 @@
+[package]
+name = "reloj-del-mago"
+version = "0.1.0"
+edition = "2021"
+description = "Reloj del mago: hora planetaria, luna, clima y Bitcoin en tu terminal"
+license = "MIT"
+
+[[bin]]
+name = "reloj"
+path = "src/main.rs"
+
+[dependencies]
+reqwest = { version = "0.12", default-features = false, features = ["blocking", "json", "rustls-tls"] }
+serde_json = "1"
+rustls-native-certs = "0.8"
+chrono = "0.4"
+chrono-tz = "0.10"
