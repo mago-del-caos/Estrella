@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reloj del mago — hora planetaria desde la terminal</title>
+<meta name="description" content="CLI en Rust que muestra la hora planetaria con su regente del día, la fase lunar, el clima y el precio de Bitcoin para el lugar donde estés.">
+<style>
+  :root{
+    --fondo:#150e24;
+    --fondo-2:#1d1433;
+    --tinta:#efe9f7;
+    --tinta-suave:#c9bede;
+    --dorado:#e3c26e;
+    --dorado-oscuro:#9a7f3f;
+    --linea:#3a2c5c;
+    --terminal:#0d0918;
+  }
+  *{box-sizing:border-box}
+  html{margin:0;padding:0}
+  body{
+    margin:0;
+    background:var(--fondo);
+    color:var(--tinta);
+    font-family:"Avenir Next","Segoe UI",system-ui,-apple-system,sans-serif;
+    font-size:1.0625rem;
+    line-height:1.65;
+  }
+  .marco{
+    max-width:1060px;
+    margin:0 auto;
+    padding:0 28px 72px;
+  }
+  /* ---------- Encabezado ---------- */
+  header{
+    padding:64px 0 40px;
+    border-bottom:1px solid var(--linea);
+  }
+  .orden{
+    color:var(--dorado);
+    font-size:1.3rem;
+    letter-spacing:.55em;
+    margin:0 0 26px;
+  }
+  h1{
+    font-family:"Cormorant Garamond",Didot,"Playfair Display",Georgia,serif;
+    font-weight:600;
+    font-size:3.4rem;
+    line-height:1.05;
+    margin:0 0 18px;
+    color:var(--tinta);
+  }
+  .bajada{
+    max-width:34em;
+    font-size:1.22rem;
+    line-height:1.55;
+    color:var(--tinta-suave);
+    margin:0 0 30px;
+  }
+  .acciones{display:flex;flex-wrap:wrap;gap:14px;align-items:center}
+  .boton{
+    display:inline-block;
+    background:var(--dorado);
+    color:#1d1433;
+    font-weight:600;
+    text-decoration:none;
+    padding:11px 22px;
+    border-radius:3px;
+  }
+  .boton:hover,.boton:focus{background:#f0d18a}
+  .enlace-repo{
+    color:var(--dorado);
+    text-underline-offset:4px;
+  }
+  .enlace-repo:hover,.enlace-repo:focus{color:#f0d18a}
+  /* ---------- Secciones ---------- */
+  section{padding:52px 0 0}
+  h2{
+    font-family:"Cormorant Garamond",Didot,"Playfair Display",Georgia,serif;
+    font-weight:600;
+    font-size:1.9rem;
+    margin:0 0 8px;
+    color:var(--tinta);
+  }
+  .nota-seccion{color:var(--tinta-suave);margin:0 0 28px;max-width:40em}
+  /* ---------- Qué hace: filas con regla, no tarjetas ---------- */
+  .filas{border-top:1px solid var(--linea)}
+  .fila{
+    display:grid;
+    grid-template-columns:52px 190px 1fr;
+    gap:18px;
+    padding:20px 0;
+    border-bottom:1px solid var(--linea);
+    align-items:baseline;
+  }
+  .fila .glifo{
+    font-size:1.55rem;
+    color:var(--dorado);
+    text-align:center;
+  }
+  .fila h3{
+    font-size:1.05rem;
+    font-weight:600;
+    margin:0;
+    color:var(--tinta);
+  }
+  .fila p{margin:0;color:var(--tinta-suave)}
+  .fila code, .uso code{
+    font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+    font-size:.92em;
+    color:var(--dorado);
+    background:none;
+  }
+  /* ---------- Muestra a todo ancho y uso en pasos ---------- */
+  .terminal{max-width:100%}
+  .uso-grid{
+    display:grid;
+    grid-template-columns:1fr 1fr 1.5fr;
+    gap:28px;
+    align-items:start;
+  }
+  .uso-grid>*{min-width:0}
+  .uso-paso p{color:var(--tinta-suave);margin:0 0 12px}
+  .uso-cierre{color:var(--tinta-suave);margin:22px 0 0}
+  .terminal{
+    background:var(--terminal);
+    border:1px solid var(--linea);
+    border-radius:4px;
+    padding:22px 24px;
+    overflow-x:auto;
+  }
+  .terminal pre{
+    margin:0;
+    font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+    font-size:.86rem;
+    line-height:1.6;
+    color:#e8e2f4;
+    white-space:pre;
+  }
+  .terminal .t-dorado{color:var(--dorado)}
+  figcaption{
+    color:var(--tinta-suave);
+    font-size:.92rem;
+    margin-top:12px;
+  }
+  figure{margin:0}
+  .uso-bloque{
+    background:var(--fondo-2);
+    border-left:3px solid var(--dorado-oscuro);
+    padding:18px 20px;
+    margin:0 0 18px;
+    overflow-x:auto;
+  }
+  .uso-bloque pre{
+    margin:0;
+    font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+    font-size:.9rem;
+    line-height:1.7;
+    color:#e8e2f4;
+    white-space:pre;
+  }
+  @media (max-width:860px){
+    .uso-grid{grid-template-columns:1fr}
+  }
+  /* ---------- Fuentes ---------- */
+  table{
+    width:100%;
+    border-collapse:collapse;
+    max-width:640px;
+  }
+  th,td{
+    text-align:left;
+    padding:10px 14px 10px 0;
+    border-bottom:1px solid var(--linea);
+    vertical-align:top;
+  }
+  th{color:var(--tinta);font-weight:600}
+  td{color:var(--tinta-suave)}
+  /* ---------- Pie ---------- */
+  footer{
+    margin-top:64px;
+    padding-top:26px;
+    border-top:1px solid var(--linea);
+    color:var(--tinta-suave);
+    font-size:.95rem;
+    display:flex;
+    flex-wrap:wrap;
+    gap:8px 28px;
+    justify-content:space-between;
+  }
+  footer a{color:var(--dorado);text-underline-offset:4px}
+  footer a:hover,footer a:focus{color:#f0d18a}
+  /* ---------- Anchos chicos ---------- */
+  @media (max-width:640px){
+    header{padding:44px 0 32px}
+    h1{font-size:2.5rem}
+    .orden{font-size:1.05rem;letter-spacing:.4em}
+    .fila{grid-template-columns:40px 1fr}
+    .fila p{grid-column:2}
+    .marco{padding:0 18px 56px}
+  }
+</style>
+</head>
+<body>
+<div class="marco">
+
+  <header>
+    <p class="orden" aria-hidden="true">♄ ♃ ♂ ☉ ♀ ☿ ☽</p>
+    <h1>Reloj del mago</h1>
+    <p class="bajada">Un programa de terminal, escrito en Rust, que dice qué hora
+      planetaria corre, quién rige el día, cómo está la luna, qué clima hace y a
+      cuánto está Bitcoin. Una sola corrida, sin abrir diez páginas.</p>
+    <div class="acciones">
+      <a class="boton" href="https://github.com/mago-del-caos/Estrella">Ver el código en GitHub</a>
+      <a class="enlace-repo" href="#uso">Cómo se usa</a>
+    </div>
+  </header>
+
+  <section aria-labelledby="que-hace">
+    <h2 id="que-hace">Qué hace</h2>
+    <p class="nota-seccion">Todo se calcula para el lugar donde esté el dispositivo
+      y en su zona horaria. Si una fuente falla, el programa muestra lo demás y
+      anota «sin dato» en la línea afectada: nunca truena.</p>
+    <div class="filas">
+      <div class="fila">
+        <span class="glifo" aria-hidden="true">◷</span>
+        <h3>Hora planetaria</h3>
+        <p>La hora actual y la siguiente, con el regente del día, en el orden caldeo
+          (♄ ♃ ♂ ☉ ♀ ☿ ☽): 12 horas diurnas del amanecer a la puesta y 12 nocturnas
+          de la puesta al amanecer, con la tabla completa de las 24.</p>
+      </div>
+      <div class="fila">
+        <span class="glifo" aria-hidden="true">⌖</span>
+        <h3>Ubicación automática</h3>
+        <p>Detecta latitud, longitud y zona horaria por IP (ip-api.com, sin llave).
+          Se puede forzar otra con <code>--lat</code>, <code>--lon</code> y
+          <code>--tz</code>. Si la detección falla, cae a Tlatelolco, CDMX, y lo anota.</p>
+      </div>
+      <div class="fila">
+        <span class="glifo" aria-hidden="true">☽</span>
+        <h3>Luna</h3>
+        <p>Fase e iluminación calculadas localmente con la edad sinódica: sin
+          depender de ningún servicio.</p>
+      </div>
+      <div class="fila">
+        <span class="glifo" aria-hidden="true">☉</span>
+        <h3>Sol y clima</h3>
+        <p>Salida y puesta del sol y clima actual vía Open-Meteo. Si la API no
+          responde, el sol se calcula localmente con el algoritmo NOAA y la salida
+          lo indica.</p>
+      </div>
+      <div class="fila">
+        <span class="glifo" aria-hidden="true">₿</span>
+        <h3>Bitcoin</h3>
+        <p>Precio en USD y cambio de 24 h (CoinGecko), contra las marcas de
+          $40,000, $60,000 y $80,000, con el piso de venta de $60,000 señalado.</p>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="muestra">
+    <h2 id="muestra">Así se ve</h2>
+    <p class="nota-seccion">Salida real de la corrida de verificación.</p>
+    <figure>
+      <div class="terminal" role="img" aria-label="Salida del programa: sábado regido por Saturno, hora de la Luna de 12:33 a 13:28, luna gibosa creciente al 80 por ciento, Bitcoin a 46,862 dólares">
+        <pre>        <span class="t-dorado">☉  RELOJ DEL MAGO  ☽</span>
+  Ubicación: ubicación indicada por --lat/--lon (19.4535, -99.1411)
+  Zona: America/Mexico_City · manual (--lat/--lon)
+  Sábado 19 de diciembre de 2026 · 13:13
+
+  — EL CIELO —
+  Salida del sol: 07:04 · Puesta del sol: 18:02
+    (cálculo local NOAA — Open-Meteo sin respuesta)
+  Luna: Gibosa creciente · iluminación 80% · edad 10.4 días
+  Clima: sin dato
+
+  — HORA PLANETARIA —
+  Regente del día: <span class="t-dorado">♄ Saturno</span>
+  Hora actual: <span class="t-dorado">☽ Luna</span> — hora diurna n.º 7 de 12
+    12:33–13:28 · termina en 14 min
+  Siguiente: ♄ Saturno · empieza 13:28
+
+  — BITCOIN —
+  BTC: $46,862 USD (+2.40% en 24 h)
+  Marca más cercana: $40,000 ($6,862 por encima)
+  Piso de venta $60,000: faltan $13,138 para cruzarlo</pre>
+      </div>
+      <figcaption>Sábado 19 de diciembre de 2026, 13:13, con la ubicación de
+        Tlatelolco forzada a mano. Sábado → Saturno; a esa hora manda la Luna.</figcaption>
+    </figure>
+  </section>
+
+  <section aria-labelledby="uso-titulo" id="uso">
+    <h2 id="uso-titulo">Cómo se usa</h2>
+    <p class="nota-seccion">Se corre desde la carpeta del proyecto. Sin argumentos,
+      detecta la ubicación del dispositivo por IP y aplica su zona horaria a todo.</p>
+    <div class="uso-grid">
+      <div class="uso-paso">
+        <p>Desde el código fuente:</p>
+        <div class="uso-bloque">
+          <pre>cargo run --release</pre>
+        </div>
+      </div>
+      <div class="uso-paso">
+        <p>O con el binario ya compilado:</p>
+        <div class="uso-bloque">
+          <pre>./target/release/reloj</pre>
+        </div>
+      </div>
+      <div class="uso-paso">
+        <p>Los overrides mandan sobre la detección automática; sirven para
+          calcular el cielo de otro lugar:</p>
+        <div class="uso-bloque">
+          <pre>reloj --lat 19.4535 --lon -99.1411 \
+      --tz America/Mexico_City
+reloj --help</pre>
+        </div>
+      </div>
+    </div>
+    <p class="uso-cierre">El detalle completo de instalación y notas técnicas está en el
+      <a class="enlace-repo" href="https://github.com/mago-del-caos/Estrella#readme">README del repositorio</a>.</p>
+  </section>
+
+  <section aria-labelledby="fuentes">
+    <h2 id="fuentes">Fuentes de datos</h2>
+    <p class="nota-seccion">APIs públicas y gratuitas, sin llaves. La luna y las
+      horas planetarias se calculan en el propio programa.</p>
+    <table>
+      <tr><th scope="row">Ubicación por IP</th><td>ip-api.com</td></tr>
+      <tr><th scope="row">Sol y clima</th><td>api.open-meteo.com</td></tr>
+      <tr><th scope="row">Bitcoin</th><td>api.coingecko.com</td></tr>
+    </table>
+  </section>
+
+  <footer>
+    <span>Reloj del mago — Rust, un solo binario.</span>
+    <a href="https://github.com/mago-del-caos/Estrella">github.com/mago-del-caos/Estrella</a>
+  </footer>
+
+</div>
+</body>
+</html>
