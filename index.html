@@ -204,6 +204,50 @@
   }
   .fila p{margin:0;color:var(--tinta-suave)}
   .fila p strong{color:var(--tinta);font-weight:600}
+  /* ---------- La brújula ---------- */
+  .brujula{
+    background:var(--papel);
+    border:1px solid var(--linea);
+    border-left:3px solid var(--verde);
+    padding:28px 30px;
+    text-align:center;
+  }
+  .brujula-rosa{
+    width:min(320px,82vw);
+    margin:4px auto 8px;
+  }
+  .brujula-rosa svg{display:block;width:100%;height:auto}
+  #rosa-movil{
+    transform-box:view-box;
+    transform-origin:center;
+    transition:transform .15s linear;
+  }
+  .rosa-nombre{
+    font-family:var(--versal);
+    font-size:13px;
+    font-weight:600;
+    letter-spacing:2px;
+    fill:var(--verde-osc);
+  }
+  .rosa-nombre-norte{fill:var(--dorado)}
+  .brujula-lectura{
+    font-size:1.15rem;
+    margin:10px 0 2px;
+    color:var(--tinta-suave);
+  }
+  .brujula-lectura strong{
+    font-family:var(--versal);
+    letter-spacing:.06em;
+    color:var(--verde-osc);
+    font-weight:600;
+  }
+  .brujula-grados{font-family:var(--mono);color:var(--dorado)}
+  .brujula-estado{color:var(--tinta-suave);margin:0 0 18px;font-size:.98rem}
+  .boton-brujula{color:var(--verde-osc);border-color:var(--dorado)}
+  .boton-brujula:hover,.boton-brujula:focus{background:var(--crema);color:var(--verde-osc)}
+  .boton-brujula:focus-visible{outline:2px solid var(--dorado);outline-offset:2px}
+  .boton-brujula[disabled]{opacity:.55;cursor:default}
+  .boton-brujula[disabled]:hover{background:transparent;color:var(--verde-osc)}
   /* ---------- Las 24 horas ---------- */
   .horas-columnas{
     display:grid;
@@ -293,6 +337,7 @@
     h1{font-size:1.9rem}
     .casa{font-size:.82rem}
     .ahora{padding:22px 20px}
+    .brujula{padding:22px 16px}
     .ahora-nombre{font-size:2rem}
     .ahora-glifo{font-size:2.4rem}
     .fila{grid-template-columns:40px 1fr}
@@ -382,6 +427,44 @@
     </div>
   </section>
 
+  <section aria-labelledby="brujula-titulo">
+    <h2 id="brujula-titulo">La brújula</h2>
+    <p class="nota-seccion">Los cuatro vientos con los nombres de la casa:
+      Septentrión al norte, Oriente donde nace el sol, Mediodía al sur y
+      Poniente donde el sol se acuesta. Si tu dispositivo trae sensor de
+      orientación, la rosa gira sola y el Septentrión busca el norte; la
+      marca roja señala hacia dónde miras.</p>
+    <div class="brujula">
+      <div class="brujula-rosa">
+        <svg viewBox="0 0 340 340" role="img" aria-label="Rosa de los vientos: Septentrión, Oriente, Mediodía y Poniente">
+          <polygon points="170,16 161,35 179,35" fill="#954D27"/>
+          <circle cx="170" cy="170" r="130" fill="#FFFDF6" stroke="#D29E56" stroke-width="2.5"/>
+          <circle cx="170" cy="170" r="122" fill="none" stroke="#995F35" stroke-width="1"/>
+          <g id="rosa-movil">
+            <g id="rosa-ticks"></g>
+            <polygon points="170,112 176,170 164,170" fill="#E9E3D3" stroke="#6E3A11" stroke-width="1" transform="rotate(45 170 170)"/>
+            <polygon points="170,112 176,170 164,170" fill="#E9E3D3" stroke="#6E3A11" stroke-width="1" transform="rotate(135 170 170)"/>
+            <polygon points="170,112 176,170 164,170" fill="#E9E3D3" stroke="#6E3A11" stroke-width="1" transform="rotate(225 170 170)"/>
+            <polygon points="170,112 176,170 164,170" fill="#E9E3D3" stroke="#6E3A11" stroke-width="1" transform="rotate(315 170 170)"/>
+            <polygon points="170,82 183,170 157,170" fill="#5B6826" stroke="#6E3A11" stroke-width="1" transform="rotate(90 170 170)"/>
+            <polygon points="170,82 183,170 157,170" fill="#5B6826" stroke="#6E3A11" stroke-width="1" transform="rotate(180 170 170)"/>
+            <polygon points="170,82 183,170 157,170" fill="#5B6826" stroke="#6E3A11" stroke-width="1" transform="rotate(270 170 170)"/>
+            <polygon points="170,82 183,170 157,170" fill="#D29E56" stroke="#6E3A11" stroke-width="1"/>
+            <text class="rosa-nombre rosa-nombre-norte" x="170" y="70" text-anchor="middle" dominant-baseline="central">SEPTENTRIÓN</text>
+            <text class="rosa-nombre" x="270" y="170" text-anchor="middle" dominant-baseline="central" transform="rotate(90 270 170)">ORIENTE</text>
+            <text class="rosa-nombre" x="170" y="270" text-anchor="middle" dominant-baseline="central" transform="rotate(180 170 270)">MEDIODÍA</text>
+            <text class="rosa-nombre" x="70" y="170" text-anchor="middle" dominant-baseline="central" transform="rotate(-90 70 170)">PONIENTE</text>
+            <circle cx="170" cy="170" r="17" fill="#39420F" stroke="#D29E56" stroke-width="2"/>
+            <circle cx="170" cy="170" r="5" fill="#D29E56"/>
+          </g>
+        </svg>
+      </div>
+      <p class="brujula-lectura" id="brujula-lectura" role="status">La rosa descansa mirando al Septentrión.</p>
+      <p class="brujula-estado" id="brujula-estado">Comprobando el sensor de orientación…</p>
+      <button class="boton boton-brujula" id="btn-brujula" type="button">Activar brújula</button>
+    </div>
+  </section>
+
   <section aria-labelledby="horas-titulo">
     <h2 id="horas-titulo">Las 24 horas</h2>
     <p class="nota-seccion">La tabla completa del día planetario vigente. La
@@ -407,6 +490,7 @@
     <table>
       <tr><th scope="row">Ubicación</th><td>Geolocalización del dispositivo; si se niega, por IP (ip-api.com / ipapi.co)</td></tr>
       <tr><th scope="row">Clima</th><td>api.open-meteo.com</td></tr>
+      <tr><th scope="row">Brújula</th><td>Sensor de orientación de tu dispositivo; sin sensor, la rosa queda fija</td></tr>
     </table>
   </section>
 
@@ -821,6 +905,120 @@ function calcularEstado(lat, lon, tz, ahora) {
   el('btn-ubicacion').addEventListener('click', detectarUbicacion);
   detectarUbicacion();
   setInterval(pedirClima, 15 * 60 * 1000);
+})();
+</script>
+
+<script>
+(function () {
+  'use strict';
+  /* ============================================================
+     La brújula — rosa de los vientos de la casa.
+     Septentrión (norte), Oriente (este), Mediodía (sur), Poniente
+     (oeste). Gira con el sensor de orientación del dispositivo;
+     sin sensor, queda fija como en el papel. Nunca truena.
+     ============================================================ */
+  var movil = document.getElementById('rosa-movil');
+  var ticks = document.getElementById('rosa-ticks');
+  var lectura = document.getElementById('brujula-lectura');
+  var estado = document.getElementById('brujula-estado');
+  var boton = document.getElementById('btn-brujula');
+  if (!movil || !ticks || !lectura || !estado || !boton) return;
+
+  /* Marcas de grado: 24, una cada 15°; las de los cuatro vientos, más largas */
+  var NS = 'http://www.w3.org/2000/svg';
+  for (var i = 0; i < 24; i++) {
+    var a = i * 15 * Math.PI / 180;
+    var principal = (i % 6 === 0);
+    var r1 = principal ? 110 : 115, r2 = 121;
+    var linea = document.createElementNS(NS, 'line');
+    linea.setAttribute('x1', (170 + r1 * Math.sin(a)).toFixed(1));
+    linea.setAttribute('y1', (170 - r1 * Math.cos(a)).toFixed(1));
+    linea.setAttribute('x2', (170 + r2 * Math.sin(a)).toFixed(1));
+    linea.setAttribute('y2', (170 - r2 * Math.cos(a)).toFixed(1));
+    linea.setAttribute('stroke', principal ? '#39420F' : '#6E3A11');
+    linea.setAttribute('stroke-width', principal ? '2.5' : '1.2');
+    ticks.appendChild(linea);
+  }
+
+  var PUNTOS = ['Septentrión', 'Oriente', 'Mediodía', 'Poniente'];
+  var rot = 0, recibio = false, escuchando = false;
+
+  function alOrientar(e) {
+    var rumbo = null;
+    if (typeof e.webkitCompassHeading === 'number' && !isNaN(e.webkitCompassHeading)) {
+      /* iOS: grados en sentido horario desde el norte, tal cual */
+      rumbo = e.webkitCompassHeading;
+    } else if (e.alpha !== null && e.alpha !== undefined && !isNaN(e.alpha) &&
+               (e.type === 'deviceorientationabsolute' || e.absolute === true)) {
+      /* alpha crece contra el reloj: el rumbo es su complemento */
+      rumbo = (360 - e.alpha) % 360;
+    }
+    if (rumbo === null) return;
+    recibio = true;
+    /* La rosa gira al contrario del rumbo, por el camino corto */
+    var destino = -rumbo;
+    var delta = ((destino - rot + 540) % 360) - 180;
+    rot += delta;
+    movil.style.transform = 'rotate(' + rot + 'deg)';
+    var idx = Math.round(rumbo / 90) % 4;
+    lectura.innerHTML = 'Mirando hacia: <strong></strong> · <span class="brujula-grados"></span>';
+    lectura.querySelector('strong').textContent = PUNTOS[idx];
+    lectura.querySelector('.brujula-grados').textContent = Math.round(rumbo) + '°';
+    estado.textContent = 'Sensor activo: el Septentrión de la rosa apunta al norte.';
+    boton.disabled = true;
+    boton.textContent = 'Brújula activa';
+  }
+
+  function escuchar() {
+    if (escuchando) return;
+    escuchando = true;
+    if ('ondeviceorientationabsolute' in window) {
+      window.addEventListener('deviceorientationabsolute', alOrientar, true);
+    }
+    window.addEventListener('deviceorientation', alOrientar, true);
+  }
+
+  function sinSensor() {
+    if (recibio) return;
+    estado.textContent = 'Sin sensor en este dispositivo: la rosa queda fija, como en el papel.';
+    boton.disabled = true;
+    boton.textContent = 'Sin sensor';
+  }
+
+  function activar() {
+    if (typeof DeviceOrientationEvent !== 'undefined' &&
+        typeof DeviceOrientationEvent.requestPermission === 'function') {
+      /* iOS: el permiso se pide con el toque, o no hay sensor */
+      DeviceOrientationEvent.requestPermission().then(function (r) {
+        if (r === 'granted') {
+          escuchar();
+          setTimeout(sinSensor, 2500);
+        } else {
+          estado.textContent = 'Permiso denegado: la rosa queda fija, como en el papel.';
+        }
+      }).catch(function () {
+        estado.textContent = 'Sin sensor en este dispositivo: la rosa queda fija, como en el papel.';
+      });
+    } else {
+      escuchar();
+      setTimeout(sinSensor, 2500);
+    }
+  }
+
+  boton.addEventListener('click', activar);
+
+  /* Arranque: en Android el sensor suele hablar solo al abrir;
+     en iOS manda el botón. Si no hay API, la rosa nace fija. */
+  if (typeof DeviceOrientationEvent === 'undefined') {
+    sinSensor();
+  } else {
+    escuchar();
+    setTimeout(function () {
+      if (!recibio) {
+        estado.textContent = 'El sensor espera: toca «Activar brújula» para despertarlo.';
+      }
+    }, 3000);
+  }
 })();
 </script>
 </body>
